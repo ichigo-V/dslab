@@ -1,0 +1,89 @@
+import pandas as pd
+import numpy as np
+
+from sklearn.preprocessing import MinMaxScaler
+
+url = "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/titanic.csv"
+
+df = pd.read_csv(url)
+
+# Display first five rows
+print(df.head())
+
+print("Shape of dataset:", df.shape)
+
+print("Column names:")
+print(df.columns)
+
+print("Missing values before filling:")
+print(df.isnull().sum())
+
+print("Statistical summary:")
+print(df.describe())
+
+print("Dataset information:")
+print(df.info())
+
+df = df.drop(columns=["deck", "embark_town", "alive", "class"])
+
+# Fill missing age values with median age
+df["age"] = df["age"].fillna(df["age"].median())
+
+# Fill missing embarked values with mode
+df["embarked"] = df["embarked"].fillna(df["embarked"].mode()[0])
+
+# Check missing values again
+print("Missing values after filling:")
+print(df.isnull().sum())
+
+print("Original data types:")
+print(df.dtypes)
+
+# Convert categorical variables to category type
+df["sex"] = df["sex"].astype("category")
+df["embarked"] = df["embarked"].astype("category")
+df["who"] = df["who"].astype("category")
+
+# Convert boolean variables to integer
+df["adult_male"] = df["adult_male"].astype(int)
+df["alone"] = df["alone"].astype(int)
+
+# Convert numeric columns to proper numeric type
+df["age"] = pd.to_numeric(df["age"])
+df["fare"] = pd.to_numeric(df["fare"])
+
+print("Data types after conversion:")
+print(df.dtypes)
+
+# Select numeric columns for normalization
+numeric_columns = ["age", "fare", "sibsp", "parch"]
+
+# Create scaler object
+scaler = MinMaxScaler()
+
+# Apply normalization
+df[numeric_columns] = scaler.fit_transform(df[numeric_columns])
+
+print("Dataset after normalization:")
+print(df.head())
+
+# Convert categorical variables into numerical variables
+df_encoded = pd.get_dummies(
+    df,
+    columns=["sex", "embarked", "who"],
+    drop_first=True
+)
+
+print("Dataset after encoding categorical variables:")
+print(df_encoded.head())
+
+print("Final shape of dataset:", df_encoded.shape)
+
+print("Final data types:")
+print(df_encoded.dtypes)
+
+print("Final missing values:")
+print(df_encoded.isnull().sum())
+
+df_encoded.to_csv("cleaned_titanic_dataset.csv", index=False)
+print("Cleaned Titanic dataset saved successfully.")
